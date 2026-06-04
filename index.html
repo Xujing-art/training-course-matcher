@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>企业家培训课程匹配</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; background: #f5f6fa; color: #2c3e50; font-size: 14px; line-height: 1.6; min-height: 100vh; }
+.page { display: none; min-height: 100vh; padding-bottom: 40px; }
+.page.active { display: block; }
+
+/* 首页 */
+.hero { background: linear-gradient(135deg, #1a3a5c, #2d5a88); padding: 60px 20px 50px; text-align: center; }
+.hero-icon { font-size: 64px; display: block; margin-bottom: 16px; }
+.hero-title { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.hero-subtitle { font-size: 14px; color: rgba(255,255,255,0.7); }
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
+.feature-card { background: #fff; border-radius: 14px; padding: 24px 16px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.feature-icon { font-size: 36px; display: block; margin-bottom: 8px; }
+.feature-title { font-size: 15px; font-weight: 600; color: #1a3a5c; display: block; margin-bottom: 4px; }
+.feature-desc { font-size: 12px; color: #8899aa; }
+.actions { padding: 0 20px 20px; }
+.btn { width: 100%; height: 48px; border-radius: 14px; font-size: 16px; font-weight: 600; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
+.btn:active { opacity: 0.85; }
+.btn-primary { background: linear-gradient(135deg, #1a3a5c, #2d5a88); color: #fff; }
+.btn-accent { background: linear-gradient(135deg, #e8a838, #f0c060); color: #fff; }
+.btn-secondary { background: #fff; color: #1a3a5c; border: 2px solid #1a3a5c; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-sm { width: auto; height: 36px; padding: 0 20px; font-size: 14px; }
+.mt-16 { margin-top: 16px; }
+
+/* 步骤指示器 */
+.steps { display: flex; align-items: center; justify-content: center; padding: 20px; background: #fff; }
+.step-item { display: flex; flex-direction: column; align-items: center; }
+.step-num { width: 36px; height: 36px; border-radius: 50%; background: #e0e6ed; color: #8899aa; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; transition: 0.3s; }
+.step-item.active .step-num { background: linear-gradient(135deg, #1a3a5c, #2d5a88); color: #fff; }
+.step-label { font-size: 11px; color: #8899aa; }
+.step-item.active .step-label { color: #1a3a5c; font-weight: 600; }
+.step-line { width: 50px; height: 2px; background: #e0e6ed; margin: 0 8px 20px; }
+.step-line.active { background: #1a3a5c; }
+
+/* 卡片 */
+.card { background: #fff; border-radius: 14px; padding: 20px; margin: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.section-title { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-bottom: 4px; display: block; }
+.section-hint { font-size: 12px; color: #8899aa; display: block; margin-bottom: 12px; }
+.divider { height: 1px; background: #e8ecf1; margin: 16px 0; }
+
+/* 表单 */
+.form-group { margin-bottom: 20px; }
+.form-label { font-size: 14px; font-weight: 600; color: #1a3a5c; margin-bottom: 8px; display: block; }
+.form-input { width: 100%; height: 44px; border: 2px solid #e0e6ed; border-radius: 10px; padding: 0 14px; font-size: 14px; background: #fafbfc; outline: none; transition: border 0.2s; }
+.form-input:focus { border-color: #1a3a5c; background: #fff; }
+.form-textarea { width: 100%; min-height: 100px; border: 2px solid #e0e6ed; border-radius: 10px; padding: 10px 14px; font-size: 14px; background: #fafbfc; outline: none; resize: vertical; font-family: inherit; }
+.form-textarea:focus { border-color: #1a3a5c; background: #fff; }
+.form-select { width: 100%; height: 44px; border: 2px solid #e0e6ed; border-radius: 10px; padding: 0 14px; font-size: 14px; background: #fafbfc; outline: none; color: #2c3e50; cursor: pointer; }
+
+/* 标签 */
+.tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: 0.2s; user-select: none; border: none; }
+.tag-default { background: #eef2f7; color: #5a6d80; }
+.tag-default:hover { background: #dde4ed; }
+.tag-selected { background: #1a3a5c; color: #fff; }
+.tag-accent { background: #fef5e7; color: #b8860b; }
+.tag-success { background: #e8f5e9; color: #2e7d32; }
+.tag-warning { background: #fff3e0; color: #e65100; }
+.tag-danger { background: #ffebee; color: #c62828; }
+.tag-purple { background: #f3e5f5; color: #7b1fa2; }
+
+/* 按钮组 */
+.btn-row { display: flex; gap: 12px; padding: 0 16px; margin-top: 16px; }
+.btn-row .btn { flex: 1; }
+
+/* 加载页 */
+.loading-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(180deg, #1a3a5c 0%, #1a3a5c 35%, #f5f6fa 35%, #f5f6fa 100%); padding-top: 80px; }
+.spinner { display: flex; gap: 10px; margin-bottom: 32px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: #e8a838; animation: bounce 1.4s ease-in-out infinite both; }
+.dot:nth-child(1) { animation-delay: -0.32s; }
+.dot:nth-child(2) { animation-delay: -0.16s; }
+@keyframes bounce { 0%,80%,100% { transform: scale(0.4); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
+.loading-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 40px; }
+.progress-steps { width: 90%; max-width: 400px; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.progress-step { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f2f5; }
+.progress-step:last-child { border-bottom: none; }
+.progress-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; background: #f5f6fa; font-size: 18px; }
+.progress-step.current .progress-icon { background: #fef5e7; }
+.progress-step.done .progress-icon { background: #e8f5e9; }
+.progress-label { font-size: 14px; color: #8899aa; }
+.progress-step.current .progress-label { color: #e8a838; font-weight: 600; }
+.progress-step.done .progress-label { color: #2e7d32; }
+
+/* 结果页 */
+.overview-card { margin: 16px; background: linear-gradient(135deg, #1a3a5c, #2d5a88); border-radius: 16px; padding: 24px; color: #fff; }
+.overview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.overview-title { font-size: 18px; font-weight: 700; }
+.overview-body { margin-bottom: 16px; }
+.overview-item { display: flex; margin-bottom: 6px; }
+.overview-label { font-size: 13px; color: rgba(255,255,255,0.6); width: 50px; flex-shrink: 0; }
+.overview-value { font-size: 13px; color: rgba(255,255,255,0.9); }
+.overview-stats { display: flex; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px; }
+.stat-item { flex: 1; text-align: center; }
+.stat-item.wide { flex: 1.5; }
+.stat-num { font-size: 22px; font-weight: 700; display: block; margin-bottom: 2px; }
+.stat-label { font-size: 11px; color: rgba(255,255,255,0.6); }
+.text-price { color: #e8a838; }
+
+/* 冲突横幅 */
+.conflict-banner { margin: 0 16px 16px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 12px; padding: 16px; }
+.conflict-header { display: flex; align-items: center; margin-bottom: 8px; gap: 6px; }
+.conflict-icon { font-size: 20px; }
+.conflict-title { font-size: 15px; font-weight: 700; color: #e65100; }
+.conflict-summary { font-size: 13px; color: #795548; line-height: 1.5; margin-bottom: 12px; }
+.conflict-item { display: flex; gap: 10px; margin-bottom: 10px; }
+.conflict-item:last-child { margin-bottom: 0; }
+.level-badge { width: 28px; height: 28px; border-radius: 6px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+.level-1 { background: #ff9800; }
+.level-2 { background: #f44336; }
+.level-3 { background: #9c27b0; }
+.level-4 { background: #757575; }
+.conflict-detail { flex: 1; }
+.conflict-course { font-size: 14px; font-weight: 600; color: #e65100; display: block; }
+.conflict-resolution { font-size: 12px; color: #795548; }
+
+/* 时间轴 */
+.timeline-section { padding: 0 16px; }
+.timeline-item { display: flex; gap: 0; margin-bottom: 0; }
+.timeline-node { width: 32px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.node-dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 28px; }
+.dot-normal { background: #4caf50; box-shadow: 0 0 6px rgba(76,175,80,0.4); }
+.dot-warning { background: #ff9800; box-shadow: 0 0 6px rgba(255,152,0,0.4); }
+.node-line { width: 2px; flex: 1; background: #e0e6ed; margin: 6px 0; min-height: 20px; }
+.course-card { flex: 1; background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.course-card.card-alt { border-left: 4px solid #9c27b0; }
+.course-card.card-fail { border-left: 4px solid #757575; opacity: 0.7; }
+.course-date-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.date-tag { font-size: 12px; padding: 3px 10px; border-radius: 6px; }
+.duration-text { font-size: 12px; color: #8899aa; }
+.course-name { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-bottom: 8px; display: block; }
+.alt-course-badge { background: #f3e5f5; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 12px; color: #7b1fa2; }
+.reason-box { background: #f0f7ff; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.reason-label { font-size: 13px; font-weight: 600; color: #1a3a5c; display: block; margin-bottom: 2px; }
+.reason-text { font-size: 13px; color: #5a7a9a; line-height: 1.5; }
+.course-desc { font-size: 13px; color: #666; line-height: 1.5; margin-bottom: 12px; display: block; }
+.teacher-row { display: flex; align-items: center; background: #fafbfc; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.teacher-avatar { font-size: 36px; margin-right: 12px; }
+.teacher-info { flex: 1; }
+.teacher-name { font-size: 15px; font-weight: 600; color: #2c3e50; display: block; }
+.teacher-title { font-size: 12px; color: #8899aa; display: block; }
+.teacher-rating { display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: #e8a838; }
+.coordination-note { display: flex; align-items: flex-start; gap: 8px; background: #fff3e0; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; color: #e65100; line-height: 1.5; }
+.price-row { display: flex; align-items: baseline; border-top: 1px solid #f0f2f5; padding-top: 12px; gap: 8px; }
+.price-label { font-size: 13px; color: #8899aa; }
+.price-value { font-size: 20px; font-weight: 700; color: #e8a838; }
+.price-unit { font-size: 12px; color: #8899aa; }
+
+/* 历史页 */
+.history-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; }
+.history-title { font-size: 20px; font-weight: 700; color: #1a3a5c; }
+.history-count { font-size: 13px; color: #8899aa; }
+.empty-state { display: flex; flex-direction: column; align-items: center; padding-top: 120px; }
+.empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-title { font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 4px; }
+.empty-desc { font-size: 13px; color: #8899aa; margin-bottom: 24px; }
+.plan-card { background: #fff; border-radius: 12px; padding: 18px; margin: 12px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); cursor: pointer; }
+.plan-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.plan-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.plan-company { display: flex; align-items: center; gap: 10px; }
+.plan-company-name { font-size: 16px; font-weight: 700; color: #1a3a5c; display: block; }
+.plan-name { font-size: 12px; color: #8899aa; }
+.plan-time { font-size: 11px; color: #bbb; }
+.plan-card-body { display: flex; background: #f8f9fb; border-radius: 10px; padding: 14px; }
+.plan-stat { flex: 1; text-align: center; }
+.plan-stat-label { font-size: 11px; color: #8899aa; display: block; margin-bottom: 2px; }
+.plan-stat-value { font-size: 17px; font-weight: 700; color: #2c3e50; }
+.plan-card-footer { margin-top: 12px; text-align: right; font-size: 13px; color: #1a3a5c; font-weight: 600; }
+
+/* 底部提示 */
+.footer-note { text-align: center; padding: 24px; font-size: 12px; color: #bbb; }
+
+/* 返回按钮 */
+.back-bar { display: flex; align-items: center; padding: 12px 16px; background: #fff; gap: 8px; cursor: pointer; font-size: 15px; color: #1a3a5c; font-weight: 600; border-bottom: 1px solid #f0f2f5; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 首页 ==================== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <span class="hero-icon">🎓</span>
+    <div class="hero-title">企业家培训课程匹配</div>
+    <div class="hero-subtitle">输入企业需求，智能生成定制化课程方案</div>
+  </div>
+  <div class="features">
+    <div class="feature-card"><span class="feature-icon">📋</span><span class="feature-title">需求输入</span><span class="feature-desc">填写企业家基本信息、培训需求与个性化要求</span></div>
+    <div class="feature-card"><span class="feature-icon">🧠</span><span class="feature-title">智能匹配</span><span class="feature-desc">多维度分析，匹配最合适的课程与老师</span></div>
+    <div class="feature-card"><span class="feature-icon">📅</span><span class="feature-title">排期协调</span><span class="feature-desc">自动检测老师资源冲突，提供协调方案</span></div>
+    <div class="feature-card"><span class="feature-icon">💰</span><span class="feature-title">报价生成</span><span class="feature-desc">按老师定价自动计算，输出完整报价方案</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="goInput()">✨ 开始匹配课程方案</button>
+    <button class="btn btn-secondary mt-16" onclick="goHistory()">📁 查看历史方案</button>
+  </div>
+  <div class="footer-note">Web 交互原型 · 点击上方按钮开始体验</div>
+</div>
+
+<!-- ==================== 输入页 ==================== -->
+<div id="page-input" class="page">
+  <div class="back-bar" onclick="goHome()">← 返回首页</div>
+  <div class="steps" id="steps">
+    <div class="step-item active" id="step1"><div class="step-num">1</div><div class="step-label">基本信息</div></div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-item" id="step2"><div class="step-num">2</div><div class="step-label">培训需求</div></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-item" id="step3"><div class="step-num">3</div><div class="step-label">个性化要求</div></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div id="form-step1">
+    <div class="card">
+      <span class="section-title">👤 企业家基本信息</span>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label class="form-label">企业家姓名</label>
+        <input class="form-input" id="fname" placeholder="请输入姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">公司名称</label>
+        <input class="form-input" id="fcompany" placeholder="请输入公司名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">所属行业</label>
+        <div class="tag-group" id="industry-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">企业规模</label>
+        <div class="tag-group" id="scale-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">职位/角色</label>
+        <div class="tag-group" id="role-tags"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="nextStep()" id="btn-next1" disabled>下一步：选择培训需求</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="form-step2" style="display:none">
+    <div class="card">
+      <span class="section-title">🎯 培训需求</span>
+      <div class="section-hint">选择企业家希望提升的方向（可多选）</div>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label class="form-label">需求方向</label>
+        <div class="tag-group" id="req-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">补充说明</label>
+        <textarea class="form-textarea" id="fnotes" placeholder="请补充具体的培训背景、期望效果等（选填）" maxlength="500"></textarea>
+        <div style="font-size:12px;color:#8899aa;margin-top:8px"><span id="notes-count">0</span>/500</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">上一步</button>
+      <button class="btn btn-primary" onclick="nextStep()" id="btn-next2" disabled>下一步：个性化要求</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="form-step3" style="display:none">
+    <div class="card">
+      <span class="section-title">⚙️ 个性化要求</span>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label class="form-label">期望开始日期</label>
+        <input type="date" class="form-input" id="fdate" min="2026-06-01" max="2026-12-31">
+      </div>
+      <div class="form-group">
+        <label class="form-label">培训总天数</label>
+        <div class="tag-group" id="day-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">预算范围（元）</label>
+        <div class="tag-group" id="budget-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">课程形式偏好</label>
+        <div class="tag-group" id="format-tags"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">特别要求</label>
+        <textarea class="form-textarea" id="fspecial" placeholder="如有特殊需求请在此说明（选填）" maxlength="300"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">上一步</button>
+      <button class="btn btn-accent" onclick="submitForm()" id="btn-submit" disabled>🚀 开始匹配</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 匹配页 ==================== -->
+<div id="page-matching" class="page">
+  <div class="loading-page">
+    <div class="spinner"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="loading-title">正在为您匹配课程方案...</div>
+    <div class="progress-steps" id="progress-steps">
+      <div class="progress-step" id="prog1"><div class="progress-icon">⏳</div><div class="progress-label">分析企业需求特征</div></div>
+      <div class="progress-step" id="prog2"><div class="progress-icon">⏳</div><div class="progress-label">匹配合适课程</div></div>
+      <div class="progress-step" id="prog3"><div class="progress-icon">⏳</div><div class="progress-label">协调老师排期</div></div>
+      <div class="progress-step" id="prog4"><div class="progress-icon">⏳</div><div class="progress-label">生成报价方案</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 结果页 ==================== -->
+<div id="page-result" class="page">
+  <div class="back-bar" onclick="goHome()">← 返回首页</div>
+  <div id="result-content"></div>
+  <div class="btn-row" style="margin-top:0">
+    <button class="btn btn-secondary" onclick="goInput()">🔄 调整方案</button>
+    <button class="btn btn-primary" onclick="goHome()">🏠 返回首页</button>
+  </div>
+</div>
+
+<!-- ==================== 历史页 ==================== -->
+<div id="page-history" class="page">
+  <div class="back-bar" onclick="goHome()">← 返回首页</div>
+  <div id="history-content"></div>
+</div>
+
+<script>
+// ============================================================
+// 种子数据（与小程序版完全一致）
+// ============================================================
+const courses = [
+  { id:'c001',name:'战略领导力与组织变革',category:'领导力',duration:2,targetIndustry:['制造业','科技','金融','能源'],targetScale:['中型','大型'],targetRole:['CEO','总裁','VP','事业部总经理'],description:'帮助企业家构建系统性战略思维，掌握组织变革方法论，应对不确定时代的领导力挑战。涵盖战略规划框架、变革管理八步法、组织文化重塑等核心模块。',tags:['战略','领导力','组织变革','决策'],popularity:95 },
+  { id:'c002',name:'数字化转型实战工作坊',category:'数字化',duration:3,targetIndustry:['制造业','零售','科技','金融','医疗'],targetScale:['小型','中型','大型'],targetRole:['CEO','CTO','VP','数字化负责人'],description:'从战略到执行，全链路拆解数字化转型路径。包含数字化成熟度评估、数据驱动决策、AI赋能业务场景、数字化组织搭建等实战内容。',tags:['数字化','AI','数据驱动','创新'],popularity:90 },
+  { id:'c003',name:'财务管理与资本运作',category:'财务',duration:2,targetIndustry:['制造业','科技','金融','房地产','能源'],targetScale:['中型','大型'],targetRole:['CEO','CFO','VP','财务总监'],description:'帮助企业家读懂三张报表，掌握资本运作核心逻辑。涵盖财务分析、成本管控、投融资决策、上市规划、税务筹划等关键议题。',tags:['财务','资本','投融资','风控'],popularity:85 },
+  { id:'c004',name:'高绩效团队打造与人才管理',category:'人力资源',duration:2,targetIndustry:['制造业','科技','零售','金融','医疗','教育'],targetScale:['小型','中型','大型'],targetRole:['CEO','VP','HRVP','部门负责人'],description:'从选育用留四个维度，系统提升人才管理能力。涵盖人才画像构建、绩效体系设计、股权激励机制、企业文化落地等实战方法。',tags:['人才','团队','绩效','文化'],popularity:88 },
+  { id:'c005',name:'品牌战略与市场营销创新',category:'营销',duration:2,targetIndustry:['零售','快消','科技','教育','医疗'],targetScale:['小型','中型','大型'],targetRole:['CEO','CMO','VP','市场总监'],description:'构建品牌护城河，掌握新消费时代的营销打法。涵盖品牌定位、内容营销、私域运营、全域增长策略、用户心智占领等前沿话题。',tags:['品牌','营销','增长','私域'],popularity:82 },
+  { id:'c006',name:'供应链优化与精益管理',category:'运营',duration:2,targetIndustry:['制造业','零售','物流','能源'],targetScale:['中型','大型'],targetRole:['CEO','COO','VP','供应链总监'],description:'端到端供应链优化实战，降低运营成本提升效率。涵盖精益生产、供应链数字化、库存优化、供应商管理、ESG合规等核心内容。',tags:['供应链','精益','降本增效','运营'],popularity:78 },
+  { id:'c007',name:'企业出海战略与全球化布局',category:'战略',duration:2,targetIndustry:['制造业','科技','零售','金融'],targetScale:['中型','大型'],targetRole:['CEO','VP','国际业务负责人'],description:'系统拆解企业出海的全流程路径与风险防控。涵盖市场选择、合规体系、跨境组织搭建、文化融合、海外品牌建设等关键议题。',tags:['出海','全球化','战略','合规'],popularity:86 },
+  { id:'c008',name:'创新思维与商业模式设计',category:'创新',duration:2,targetIndustry:['科技','零售','金融','教育','医疗','制造业'],targetScale:['小型','中型','大型'],targetRole:['CEO','VP','产品负责人','创新负责人'],description:'打破思维定式，掌握商业模式创新的系统方法。涵盖设计思维、蓝海战略、平台模式、订阅经济、第二曲线创新等前沿方法论。',tags:['创新','商业模式','设计思维','增长'],popularity:92 },
+  { id:'c009',name:'企业家精神与领导力修炼',category:'领导力',duration:3,targetIndustry:['制造业','科技','零售','金融','教育','医疗','能源'],targetScale:['小型','中型','大型'],targetRole:['CEO','创始人','总裁','VP'],description:'回归企业家初心，修炼内在领导力。涵盖自我认知与觉察、逆境领导力、企业家精神传承、社会责任与可持续发展、身心平衡等深度议题。',tags:['领导力','企业家精神','自我修炼','传承'],popularity:96 },
+  { id:'c010',name:'公司治理与风险管控',category:'治理',duration:2,targetIndustry:['金融','制造业','科技','房地产','能源'],targetScale:['中型','大型'],targetRole:['CEO','CFO','VP','董事会秘书','法务总监'],description:'构建现代企业治理体系，防范系统性风险。涵盖董事会治理、内控体系、合规管理、ESG治理、危机公关、家族企业传承治理等核心模块。',tags:['治理','风控','合规','传承'],popularity:80 },
+  { id:'c011',name:'AI赋能业务增长实战营',category:'数字化',duration:2,targetIndustry:['科技','零售','金融','教育','医疗','制造业'],targetScale:['小型','中型','大型'],targetRole:['CEO','CTO','VP','产品负责人','运营总监'],description:'聚焦AI在业务场景中的实际应用，不讲概念只讲落地。涵盖大模型选型、AI Agent搭建、智能客服、AI营销、RPA流程自动化等实战内容。',tags:['AI','数字化','增长','创新'],popularity:94 },
+  { id:'c012',name:'谈判力与关键对话',category:'软技能',duration:1,targetIndustry:['制造业','科技','零售','金融','房地产','能源','教育','医疗'],targetScale:['小型','中型','大型'],targetRole:['CEO','VP','销售总监','采购总监','部门负责人'],description:'掌握哈佛谈判法精髓，提升关键对话能力。涵盖利益分析、BATNA策略、情绪管理、跨文化谈判、高压场景应对等实战技巧。',tags:['谈判','沟通','领导力','决策'],popularity:84 }
+];
+
+const teachers = [
+  { id:'t001',name:'张明远',title:'战略管理教授 / 前麦肯锡合伙人',expertise:['战略管理','领导力','组织变革'],courses:['c001','c007','c009','c010'],pricePerDay:18000,rating:4.9,avatar:'👨‍🏫',bio:'北京大学管理学博士，曾任麦肯锡全球合伙人，服务过50+中国500强企业，专注于战略转型与组织变革。' },
+  { id:'t002',name:'陈思源',title:'数字化战略顾问 / 前阿里云副总裁',expertise:['数字化转型','AI应用','数据驱动'],courses:['c002','c008','c011'],pricePerDay:20000,rating:4.8,avatar:'👩‍💼',bio:'清华大学计算机硕士，前阿里云副总裁，主导过30+大型企业数字化转型项目，对AI赋能业务有深刻洞察。' },
+  { id:'t003',name:'林志远',title:'财务管理专家 / 注册会计师',expertise:['财务管理','资本运作','投融资'],courses:['c003','c010'],pricePerDay:15000,rating:4.7,avatar:'👨‍💼',bio:'复旦大学金融学博士，曾任四大会计师事务所合伙人，辅导过20+企业IPO，深谙资本运作与财税筹划。' },
+  { id:'t004',name:'王晓芳',title:'组织发展专家 / 前华为HR高管',expertise:['人才管理','组织发展','绩效管理','企业文化'],courses:['c004','c009','c012'],pricePerDay:16000,rating:4.9,avatar:'👩‍🏫',bio:'曾任华为全球HR高管，15年人才管理实战经验，擅长高绩效团队打造与组织文化建设。' },
+  { id:'t005',name:'赵鹏飞',title:'品牌营销专家 / 前奥美创意总监',expertise:['品牌战略','市场营销','内容营销','私域运营'],courses:['c005','c008','c012'],pricePerDay:14000,rating:4.6,avatar:'👨‍🎨',bio:'前奥美中国创意总监，服务过200+知名品牌，对品牌定位与全域营销有独到方法论。' },
+  { id:'t006',name:'周建国',title:'供应链管理专家 / 精益生产黑带',expertise:['供应链管理','精益生产','运营优化'],courses:['c006','c008'],pricePerDay:13000,rating:4.5,avatar:'👨‍🔧',bio:'20年制造业供应链管理经验，精益六西格玛黑带大师，帮助50+企业实现降本增效。' },
+  { id:'t007',name:'沈雨婷',title:'领导力发展教练 / ICF认证MCC',expertise:['领导力','高管教练','企业家精神'],courses:['c001','c009','c012'],pricePerDay:22000,rating:4.9,avatar:'👩‍🎓',bio:'中国首批ICF认证MCC大师级教练，服务过100+企业家及高管，专注企业家内在领导力修炼。' },
+  { id:'t008',name:'刘向东',title:'AI技术专家 / 前百度AI首席架构师',expertise:['AI技术','大数据','数字化架构'],courses:['c002','c011'],pricePerDay:25000,rating:4.8,avatar:'👨‍💻',bio:'前百度AI首席架构师，深度学习与NLP领域专家，主导过10+企业级AI项目落地。' },
+  { id:'t009',name:'黄雅文',title:'创新方法论专家 / 设计思维认证导师',expertise:['创新管理','商业模式','设计思维'],courses:['c008','c011','c012'],pricePerDay:16000,rating:4.7,avatar:'👩‍🔬',bio:'斯坦福d.school访问学者，设计思维认证导师，帮助30+企业完成商业模式创新与产品突破。' },
+  { id:'t010',name:'孙建华',title:'组织行为学专家 / 前腾讯OD总监',expertise:['人才管理','组织发展','高绩效团队'],courses:['c004','c009'],pricePerDay:17000,rating:4.6,avatar:'👨‍🏫',bio:'前腾讯组织发展总监，专注高绩效团队打造与组织文化建设，辅导过50+科技企业管理层。' },
+  { id:'t011',name:'马国强',title:'国际化战略顾问 / 前华为海外VP',expertise:['企业出海','国际化','全球化战略'],courses:['c007','c010'],pricePerDay:19000,rating:4.7,avatar:'👨‍💼',bio:'前华为海外事业部VP，亲身经历华为全球化全过程，深谙企业出海战略与跨文化管理。' }
+];
+
+const schedules = [
+  { teacherId:'t001',date:'2026-07-01',timeSlot:'全天',courseName:'战略领导力',projectName:'XX控股高管培训' },
+  { teacherId:'t001',date:'2026-07-02',timeSlot:'全天',courseName:'战略领导力',projectName:'XX控股高管培训' },
+  { teacherId:'t001',date:'2026-07-03',timeSlot:'上午',courseName:'企业出海战略',projectName:'YY集团海外事业部' },
+  { teacherId:'t002',date:'2026-07-01',timeSlot:'上午',courseName:'数字化转型实战',projectName:'AA科技内部培训' },
+  { teacherId:'t007',date:'2026-07-01',timeSlot:'全天',courseName:'企业家精神修炼',projectName:'BB商学院企业家班' },
+  { teacherId:'t007',date:'2026-07-02',timeSlot:'全天',courseName:'企业家精神修炼',projectName:'BB商学院企业家班' },
+  { teacherId:'t007',date:'2026-07-03',timeSlot:'全天',courseName:'企业家精神修炼',projectName:'BB商学院企业家班' },
+  { teacherId:'t004',date:'2026-07-02',timeSlot:'全天',courseName:'高绩效团队打造',projectName:'CC集团中高层培训' },
+  { teacherId:'t008',date:'2026-07-01',timeSlot:'全天',courseName:'AI赋能业务',projectName:'DD科技AI实战营' },
+  { teacherId:'t008',date:'2026-07-02',timeSlot:'全天',courseName:'AI赋能业务',projectName:'DD科技AI实战营' }
+];
+
+// ============================================================
+// 匹配引擎
+// ============================================================
+function matchCourses(input) {
+  return courses.map(c => {
+    let score = 0;
+    const reasons = [];
+    // 行业 30%
+    if (c.targetIndustry.includes(input.industry)) { score += 30; reasons.push('行业高度契合'); }
+    // 规模 20%
+    if (c.targetScale.includes(input.scale)) { score += 20; reasons.push('规模匹配'); }
+    // 角色 15%
+    if (c.targetRole.some(r => input.role && (r.includes(input.role) || input.role.includes(r)))) { score += 15; reasons.push('角色匹配'); }
+    // 需求标签 25%
+    const matched = c.tags.filter(t => (input.requirements||[]).some(ut => t.includes(ut) || ut.includes(t)));
+    if (matched.length > 0) score += Math.round(25 * matched.length / Math.max(input.requirements.length, 1));
+    // 热度 10%
+    score += Math.round(c.popularity / 10);
+    // 时长
+    if (input.totalDays && c.duration <= input.totalDays) score += 5;
+    else if (input.totalDays && c.duration > input.totalDays) score -= 5;
+    return { course:c, score:Math.max(0, score), recommendReason: reasons.join('；') || '综合推荐' };
+  }).filter(r => r.score > 0).sort((a,b) => b.score - a.score);
+}
+
+function addDays(d, n) {
+  const dt = new Date(d); dt.setDate(dt.getDate() + n);
+  return dt.toISOString().slice(0,10);
+}
+
+function checkConflict(tid, date, slot) {
+  const c = schedules.filter(s => s.teacherId === tid && s.date === date && (s.timeSlot === '全天' || slot === '全天' || s.timeSlot === slot));
+  return c.length > 0 ? c : null;
+}
+
+function getTeachersFor(courseId) {
+  return teachers.filter(t => t.courses.includes(courseId)).sort((a,b) => b.rating - a.rating);
+}
+
+function assignTeacher(courseItem, date, slot, usedIds, maxShift=14) {
+  const av = getTeachersFor(courseItem.course.id).filter(t => !usedIds.includes(t.id));
+  if (av.length === 0) return { teacher:null, date, slot, level:4, desc:'无法协调：该课程没有可用老师', conflictDesc:'该课程无可分配老师' };
+
+  // 第0层：首选直接分配
+  for (const t of av) { if (!checkConflict(t.id, date, slot)) return { teacher:t, date, slot, level:0, desc:'' }; }
+
+  // 第1层：换日期
+  const best = av[0];
+  for (let s=1; s<=maxShift; s++) {
+    const sd = addDays(date, s);
+    if (!checkConflict(best.id, sd, slot)) return { teacher:best, date:sd, slot, level:1, desc:`第1层协调：换日期 → ${best.name}老师顺延至${sd}`, conflictDesc:`${best.name}老师${date}${slot}有冲突，已顺延至${sd}` };
+  }
+
+  // 第2层：换老师
+  for (let i=1; i<av.length; i++) {
+    const at = av[i];
+    if (!checkConflict(at.id, date, slot)) return { teacher:at, date, slot, level:2, desc:`第2层协调：换老师 → ${best.name}无档期，改用${at.name}`, conflictDesc:`首选${best.name}老师无档期，已切换为${at.name}老师` };
+    for (let s=1; s<=maxShift; s++) {
+      const sd = addDays(date, s);
+      if (!checkConflict(at.id, sd, slot)) return { teacher:at, date:sd, slot, level:2, desc:`第2层协调：换老师+换日期 → ${at.name}老师，${sd}`, conflictDesc:`首选${best.name}老师无档期，切换${at.name}并顺延至${sd}` };
+    }
+  }
+
+  // 第3层：换课程
+  const alts = courses.filter(c => c.category === courseItem.course.category && c.id !== courseItem.course.id).sort((a,b) => b.popularity - a.popularity);
+  for (const ac of alts) {
+    const ats = getTeachersFor(ac.id).filter(t => !usedIds.includes(t.id));
+    for (const at of ats) {
+      for (let s=0; s<=maxShift; s++) {
+        const sd = addDays(date, s);
+        if (!checkConflict(at.id, sd, slot)) return { teacher:at, date:sd, slot, level:3, altCourse:ac, desc:`第3层协调：换课程 → 「${courseItem.course.name}」无合适老师，推荐「${ac.name}」`, conflictDesc:`「${courseItem.course.name}」所有老师无档期，推荐替代课程「${ac.name}」由${at.name}老师授课` };
+      }
+    }
+  }
+
+  return { teacher:null, date, slot, level:4, desc:'无法协调：所有老师和替代课程均无可用档期', conflictDesc:`「${courseItem.course.name}」无法安排合适老师，建议调整培训时间或扩展老师资源池` };
+}
+
+function orchestrate(input, matched, startDate, totalDays) {
+  const planCourses = [];
+  const usedIds = [];
+  let curDate = startDate;
+  let remain = totalDays;
+  const conflicts = [];
+
+  const selected = [];
+  for (const mc of matched) {
+    if (mc.course.duration <= remain) { selected.push(mc); remain -= mc.course.duration; }
+    if (remain <= 0) break;
+  }
+  if (selected.length === 0 && matched.length > 0) selected.push(matched[0]);
+
+  for (const sc of selected) {
+    const asgn = assignTeacher(sc, curDate, '全天', usedIds);
+    const pc = {
+      courseId:sc.course.id, courseName:sc.course.name, category:sc.course.category,
+      duration:sc.course.duration, description:sc.course.description,
+      matchScore:sc.score, matchReason:sc.recommendReason,
+      teacherId:asgn.teacher?.id||null, teacherName:asgn.teacher?.name||'待定',
+      teacherTitle:asgn.teacher?.title||'', teacherAvatar:asgn.teacher?.avatar||'❓',
+      teacherRating:asgn.teacher?.rating||0, teacherBio:asgn.teacher?.bio||'',
+      date:asgn.date, endDate:addDays(asgn.date, sc.course.duration-1), slot:asgn.slot,
+      coordinationLevel:asgn.level, coordinationDescription:asgn.desc,
+      alternativeCourse:asgn.altCourse||null,
+      conflictInfo:asgn.conflictDesc ? { description:asgn.conflictDesc } : null,
+      pricePerDay:asgn.teacher?.pricePerDay||0,
+      totalPrice:(asgn.teacher?.pricePerDay||0) * sc.course.duration
+    };
+    if (asgn.level >= 1 && asgn.conflictDesc) {
+      conflicts.push({ courseName:sc.course.name, level:asgn.level, description:asgn.conflictDesc, resolution:asgn.desc });
+    }
+    if (asgn.teacher) usedIds.push(asgn.teacher.id);
+    planCourses.push(pc);
+    curDate = addDays(asgn.date, sc.course.duration);
+  }
+
+  const finalPrice = planCourses.reduce((s,c) => s+c.totalPrice, 0);
+  const finalDays = planCourses.reduce((s,c) => s+c.duration, 0);
+  return { courses:planCourses, totalPrice:finalPrice, totalDays:finalDays, conflicts, hasConflicts:conflicts.length>0 };
+}
+
+// ============================================================
+// 状态管理
+// ============================================================
+const state = {
+  currentStep: 1,
+  form: { name:'', company:'', industry:'', scale:'', role:'', requirements:[], notes:'', startDate:'', totalDays:null, budget:null, preferredFormats:[], specialRequirements:'' },
+  history: JSON.parse(localStorage.getItem('training_plans') || '[]'),
+  currentPlan: null,
+  currentInput: null
+};
+
+const industries = ['制造业','科技','零售','金融','房地产','能源','教育','医疗','物流','快消'];
+const scales = ['小型','中型','大型'];
+const roles = ['CEO/总裁','VP/副总经理','事业部总经理','部门负责人','其他'];
+const reqTags = ['领导力','战略','数字化','AI','财务','资本','人才','团队','品牌','营销','供应链','精益','出海','全球化','创新','商业模式','治理','风控','谈判','沟通','企业家精神','传承'];
+const dayOptions = [3,5,7,10,14];
+const budgetOptions = [{l:'5万以下',v:50000},{l:'5-10万',v:100000},{l:'10-20万',v:200000},{l:'20-50万',v:500000},{l:'50万以上',v:999999}];
+const formats = ['线下授课','线上直播','混合式','工作坊','私董会','游学参访'];
+
+// ============================================================
+// 页面导航
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() { showPage('home'); }
+function goInput() { showPage('input'); resetForm(); }
+function goHistory() { showPage('history'); renderHistory(); }
+
+// ============================================================
+// 表单逻辑
+// ============================================================
+function resetForm() {
+  state.currentStep = 1;
+  state.form = { name:'', company:'', industry:'', scale:'', role:'', requirements:[], notes:'', startDate:'', totalDays:null, budget:null, preferredFormats:[], specialRequirements:'' };
+  renderStep();
+  initTagGroups();
+}
+
+function initTagGroups() {
+  renderTags('industry-tags', industries, 'industry', false);
+  renderTags('scale-tags', scales, 'scale', false);
+  renderTags('role-tags', roles, 'role', false);
+  renderTags('req-tags', reqTags, 'requirements', true);
+  renderTags('day-tags', dayOptions.map(d=>({l:d+'天',v:d})), 'totalDays', false);
+  renderTags('budget-tags', budgetOptions, 'budget', false);
+  renderTags('format-tags', formats, 'preferredFormats', true);
+  document.getElementById('fnotes').addEventListener('input', e => {
+    state.form.notes = e.target.value;
+    document.getElementById('notes-count').textContent = e.target.value.length;
+  });
+  document.getElementById('fdate').addEventListener('change', e => { state.form.startDate = e.target.value; validateAll(); });
+  document.getElementById('fname').addEventListener('input', e => { state.form.name = e.target.value; validateAll(); });
+  document.getElementById('fcompany').addEventListener('input', e => { state.form.company = e.target.value; validateAll(); });
+  document.getElementById('fspecial').addEventListener('input', e => { state.form.specialRequirements = e.target.value; });
+}
+
+function renderTags(containerId, items, field, multi) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  items.forEach(item => {
+    const val = typeof item === 'string' ? item : item.v;
+    const label = typeof item === 'string' ? item : item.l;
+    const isSelected = multi ? (state.form[field]||[]).includes(val) : state.form[field] === val;
+    const tag = document.createElement('span');
+    tag.className = 'tag ' + (isSelected ? 'tag-selected' : 'tag-default');
+    tag.textContent = label;
+    tag.onclick = () => {
+      if (multi) {
+        const arr = [...(state.form[field]||[])];
+        const idx = arr.indexOf(val);
+        idx > -1 ? arr.splice(idx,1) : arr.push(val);
+        state.form[field] = arr;
+      } else {
+        state.form[field] = state.form[field] === val ? '' : val;
+      }
+      initTagGroups();
+      validateAll();
+    };
+    el.appendChild(tag);
+  });
+}
+
+function renderStep() {
+  const s = state.currentStep;
+  ['form-step1','form-step2','form-step3'].forEach((id,i) => {
+    document.getElementById(id).style.display = (i+1 === s) ? 'block' : 'none';
+  });
+  ['step1','step2','step3'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i+1 <= s);
+  });
+  ['line1','line2'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i+2 <= s);
+  });
+  document.getElementById('fname').value = state.form.name;
+  document.getElementById('fcompany').value = state.form.company;
+  document.getElementById('fnotes').value = state.form.notes;
+  document.getElementById('fdate').value = state.form.startDate;
+  document.getElementById('fspecial').value = state.form.specialRequirements;
+  document.getElementById('notes-count').textContent = (state.form.notes||'').length;
+  validateAll();
+}
+
+function nextStep() {
+  if (state.currentStep < 3) { state.currentStep++; renderStep(); }
+}
+function prevStep() {
+  if (state.currentStep > 1) { state.currentStep--; renderStep(); }
+}
+
+function validateAll() {
+  const f = state.form;
+  document.getElementById('btn-next1').disabled = !(f.name && f.company && f.industry && f.scale && f.role);
+  document.getElementById('btn-next2').disabled = !(f.requirements && f.requirements.length > 0);
+  document.getElementById('btn-submit').disabled = !(f.startDate && f.totalDays);
+}
+
+// ============================================================
+// 提交 & 匹配
+// ============================================================
+function submitForm() {
+  state.currentInput = { ...state.form };
+  showPage('matching');
+  runMatching();
+}
+
+async function runMatching() {
+  const input = state.currentInput;
+  let matched;
+
+  const steps = [
+    { delay:400, prog:1, action:()=>{} },
+    { delay:600, prog:2, action:()=>{ matched = matchCourses(input); } },
+    { delay:500, prog:3, action:()=>{} },
+    { delay:400, prog:4, action:()=>{ state.currentPlan = orchestrate(input, matched, input.startDate, input.totalDays); } }
+  ];
+
+  for (const s of steps) {
+    await sleep(s.delay);
+    s.action();
+    updateProgress(s.prog);
+  }
+
+  // 保存历史
+  const hp = {
+    id: Date.now().toString(),
+    company: input.company, name: input.name, industry: input.industry,
+    createdAt: new Date().toLocaleString('zh-CN'),
+    totalPrice: state.currentPlan.totalPrice, totalDays: state.currentPlan.totalDays,
+    courses: state.currentPlan.courses
+  };
+  state.history.unshift(hp);
+  localStorage.setItem('training_plans', JSON.stringify(state.history));
+
+  await sleep(500);
+  showPage('result');
+  renderResult();
+}
+
+function updateProgress(n) {
+  for (let i=1; i<=4; i++) {
+    const el = document.getElementById('prog'+i);
+    el.classList.remove('current','done');
+    if (i < n) { el.classList.add('done'); el.querySelector('.progress-icon').textContent = '✅'; }
+    else if (i === n) { el.classList.add('current'); el.querySelector('.progress-icon').textContent = '🔄'; }
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ============================================================
+// 结果渲染
+// ============================================================
+function renderResult() {
+  const plan = state.currentPlan;
+  const input = state.currentInput;
+  if (!plan || !input) return;
+
+  let html = '';
+
+  // 概览卡片
+  html += `<div class="overview-card">
+    <div class="overview-header"><span class="overview-title">📋 课程方案</span><span class="tag tag-success" style="font-size:11px">已生成</span></div>
+    <div class="overview-body">
+      <div class="overview-item"><span class="overview-label">企业</span><span class="overview-value">${esc(input.company)}</span></div>
+      <div class="overview-item"><span class="overview-label">学员</span><span class="overview-value">${esc(input.name)}（${esc(input.role)}）</span></div>
+      <div class="overview-item"><span class="overview-label">行业</span><span class="overview-value">${esc(input.industry)} · ${esc(input.scale)}企业</span></div>
+    </div>
+    <div class="overview-stats">
+      <div class="stat-item"><span class="stat-num">${plan.totalDays}</span><span class="stat-label">培训天数</span></div>
+      <div class="stat-item"><span class="stat-num">${plan.courses.length}</span><span class="stat-label">课程数量</span></div>
+      <div class="stat-item wide"><span class="stat-num text-price">¥${plan.totalPrice.toLocaleString()}</span><span class="stat-label">方案总价</span></div>
+    </div>
+  </div>`;
+
+  // 冲突横幅
+  if (plan.hasConflicts) {
+    html += `<div class="conflict-banner">
+      <div class="conflict-header"><span class="conflict-icon">⚠️</span><span class="conflict-title">资源协调说明</span></div>
+      <div class="conflict-summary">共${plan.conflicts.length}项冲突已协调</div>`;
+    plan.conflicts.forEach(c => {
+      html += `<div class="conflict-item">
+        <div class="level-badge level-${c.level}">L${c.level}</div>
+        <div class="conflict-detail"><span class="conflict-course">${esc(c.courseName)}</span><span class="conflict-resolution">${esc(c.description)}</span></div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // 时间轴
+  html += `<div class="timeline-section"><span class="section-title" style="display:block;margin-bottom:16px;font-size:18px;font-weight:700;color:#1a3a5c">📅 课程计划</span>`;
+  plan.courses.forEach((c, i) => {
+    const isLast = i === plan.courses.length - 1;
+    const cardClass = c.coordinationLevel >= 4 ? 'card-fail' : (c.coordinationLevel >= 3 ? 'card-alt' : '');
+    html += `<div class="timeline-item">
+      <div class="timeline-node">
+        <div class="node-dot ${c.coordinationLevel > 0 ? 'dot-warning' : 'dot-normal'}"></div>
+        ${!isLast ? '<div class="node-line"></div>' : ''}
+      </div>
+      <div class="course-card ${cardClass}">
+        <div class="course-date-row">
+          <span class="date-tag ${c.coordinationLevel > 0 ? 'tag-warning' : 'tag-success'}">${c.date} ~ ${c.endDate}</span>
+          <span class="duration-text">${c.duration}天</span>
+        </div>
+        <span class="course-name">${esc(c.courseName)}</span>`;
+
+    if (c.alternativeCourse) {
+      html += `<div class="alt-course-badge">🔄 替代方案：原推荐「${esc(c.conflictInfo?.description||'')}」，调整为「${esc(c.alternativeCourse.name)}」</div>`;
+    }
+
+    html += `<div class="reason-box"><span class="reason-label">🎯 推荐理由</span><span class="reason-text">${esc(c.matchReason)}</span></div>
+        <span class="course-desc">${esc(c.description)}</span>
+        <div class="teacher-row">
+          <span class="teacher-avatar">${c.teacherAvatar}</span>
+          <div class="teacher-info"><span class="teacher-name">${esc(c.teacherName)}</span><span class="teacher-title">${esc(c.teacherTitle)}</span></div>
+          <div class="teacher-rating">⭐ ${c.teacherRating}</div>
+        </div>`;
+
+    if (c.coordinationLevel > 0) {
+      html += `<div class="coordination-note">
+        <span>${c.coordinationLevel === 1 ? '📅' : c.coordinationLevel === 2 ? '👤' : c.coordinationLevel === 3 ? '📚' : '❌'}</span>
+        <span>${esc(c.coordinationDescription)}</span>
+      </div>`;
+    }
+
+    html += `<div class="price-row">
+      <span class="price-label">课程报价</span>
+      <span class="price-value">¥${c.totalPrice.toLocaleString()}</span>
+      <span class="price-unit">（¥${c.pricePerDay.toLocaleString()}/天 × ${c.duration}天）</span>
+    </div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('result-content').innerHTML = html;
+}
+
+// ============================================================
+// 历史渲染
+// ============================================================
+function renderHistory() {
+  const plans = state.history;
+  const el = document.getElementById('history-content');
+  if (plans.length === 0) {
+    el.innerHTML = `<div class="empty-state"><span class="empty-icon">📭</span><div class="empty-title">暂无历史方案</div><div class="empty-desc">返回首页开始创建您的第一个课程方案</div><button class="btn btn-primary btn-sm" onclick="goHome()">去创建</button></div>`;
+    return;
+  }
+  let html = `<div class="history-header"><span class="history-title">📁 历史方案</span><span class="history-count">共 ${plans.length} 个方案</span></div>`;
+  plans.forEach(p => {
+    html += `<div class="plan-card" onclick="viewHistoryDetail('${p.id}')">
+      <div class="plan-card-header">
+        <div class="plan-company"><span style="font-size:28px">🏢</span><div><span class="plan-company-name">${esc(p.company)}</span><span class="plan-name">${esc(p.name)} · ${esc(p.industry)}</span></div></div>
+        <span class="plan-time">${p.createdAt}</span>
+      </div>
+      <div class="plan-card-body">
+        <div class="plan-stat"><span class="plan-stat-label">课程</span><span class="plan-stat-value">${p.courses.length}门</span></div>
+        <div class="plan-stat"><span class="plan-stat-label">天数</span><span class="plan-stat-value">${p.totalDays}天</span></div>
+        <div class="plan-stat"><span class="plan-stat-label">报价</span><span class="plan-stat-value text-price">¥${p.totalPrice.toLocaleString()}</span></div>
+      </div>
+      <div class="plan-card-footer">查看详情 →</div>
+    </div>`;
+  });
+  html += `<div style="padding:16px"><button class="btn btn-primary" onclick="goHome()">+ 新建方案</button></div>`;
+  el.innerHTML = html;
+}
+
+function viewHistoryDetail(id) {
+  const plan = state.history.find(p => p.id === id);
+  if (!plan) return;
+  state.currentPlan = plan;
+  state.currentInput = { company:plan.company, name:plan.name, industry:plan.industry, role:'', scale:'' };
+  showPage('result');
+  renderResult();
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ============================================================
+// 初始化
+// ============================================================
+initTagGroups();
+</script>
+</body>
+</html>
